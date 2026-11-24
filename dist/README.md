@@ -80,10 +80,21 @@ Use plain **Halo Code** in editors where you choose features yourself (VS Code, 
 ## zsh prompt
 
 `extras/zsh/duminda-halo.zsh-theme` (in the repo, next to `build.py`) is an oh-my-zsh theme drawn
-with Halo Code's icons: rounded pills, git status counts, command timer, Node version, clock.
+with Halo Code's icons: rounded pills, git status counts (staged, modified, untracked, conflicts,
+stashes, ahead/behind), a red pill during rebase/merge/cherry-pick/revert/bisect, command timer,
+Node version, clock, and a transient prompt (past commands collapse to `❯`).
 ```
 cp extras/zsh/duminda-halo.zsh-theme ~/.oh-my-zsh/custom/themes/
 # then in ~/.zshrc: ZSH_THEME="duminda-halo"
+```
+Long branch names are shortened in the middle; set `H_BRANCH_MAX=40` in `~/.zshrc` (before oh-my-zsh
+loads) to change the 30-character limit.
+
+### `clear` that also wipes scrollback
+macOS's `clear` only erases the screen, so in VS Code you can still scroll up to old output (⌘K is
+VS Code's own command and empties everything). Add this to `~/.zshrc` to make `clear` do the same:
+```bash
+alias clear='printf "\e[H\e[2J\e[3J"'   # cursor home, erase screen, erase scrollback
 ```
 
 ## Rebuild
