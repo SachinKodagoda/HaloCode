@@ -71,12 +71,11 @@ _h_pill() {
 }
 _h_end() { [[ -n $H_PREV ]] && print -n "%k%F{$H_PREV}${H_R}%f"; H_PREV="" }
 
-_h_user() { _h_pill $C_USER_BG $C_USER_FG "${H_APPLE} Duminda" }
+_h_user() { _h_pill $C_USER_BG $C_USER_FG "🔥Mr.D" }
 
 _h_dir() {
   local icon=$H_FOLDER
   [[ $PWD == $HOME ]] && icon=$H_HOME
-  H_NOSEP=1   # no arrow between the name and folder pills
   _h_pill $C_DIR_BG $C_DIR_FG "${icon} %3~"
 }
 
