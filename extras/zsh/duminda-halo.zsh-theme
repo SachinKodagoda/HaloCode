@@ -20,7 +20,11 @@ typeset -g H_NODE=$''
 typeset -g H_CLOCK=$''
 typeset -g H_TIMER=$''
 typeset -g H_FAIL=$''
+typeset -g H_STASH=$''      # inbox
+typeset -g H_CONFLICT=$''   # warning triangle
 typeset -g H_JOBS=$''
+
+typeset -g H_BRANCH_MAX=${H_BRANCH_MAX:-30}   # longest branch name shown in full
 
 # ---- palette (24-bit colour; VS Code, iTerm2, Ghostty and Warp support it) ----
 typeset -g C_USER_BG='#000000' C_USER_FG='#ffffff'
@@ -73,27 +77,62 @@ _h_dir() {
 }
 
 _h_git() {
-  local line branch="" ahead=0 behind=0 staged=0 changed=0 untracked=0
+  local line branch="" oid="" ahead=0 behind=0 staged=0 changed=0 untracked=0 conflicts=0
   local st; st=$(command git status --porcelain=v2 --branch 2>/dev/null) || return
   for line in ${(f)st}; do
     case $line in
       "# branch.head "*) branch=${line#\# branch.head } ;;
-      "# branch.oid "*)  [[ -z $branch || $branch == "(detached)" ]] && branch=${${line#\# branch.oid }[1,7]} ;;
+      "# branch.oid "*)  oid=${line#\# branch.oid } ;;
       "# branch.ab "*)   local ab=(${=line#\# branch.ab }); ahead=${ab[1]#+}; behind=${ab[2]#-} ;;
       "? "*) (( untracked++ )) ;;
-      [12u]" "*)
+      "u "*) (( conflicts++ )) ;;
+      [12]" "*)
         [[ ${line[3]} != "." ]] && (( staged++ ))
         [[ ${line[4]} != "." ]] && (( changed++ )) ;;
     esac
   done
+
+  # In-progress operation (rebase 3/7, merge, cherry-pick, revert, bisect) gets its own red pill
+  local gd op=""
+  gd=$(command git rev-parse --git-dir 2>/dev/null)
+  if [[ -d $gd/rebase-merge ]]; then
+    op="REBASE $(<$gd/rebase-merge/msgnum)/$(<$gd/rebase-merge/end)"
+  elif [[ -d $gd/rebase-apply ]]; then
+    if [[ -f $gd/rebase-apply/applying ]]; then op="AM"; else op="REBASE"; fi
+    op+=" $(<$gd/rebase-apply/next)/$(<$gd/rebase-apply/last)"
+  elif [[ -f $gd/MERGE_HEAD ]]; then op="MERGING"
+  elif [[ -f $gd/CHERRY_PICK_HEAD ]]; then op="CHERRY-PICK"
+  elif [[ -f $gd/REVERT_HEAD ]]; then op="REVERTING"
+  elif [[ -f $gd/BISECT_LOG ]]; then op="BISECTING"
+  fi
+  [[ -n $op ]] && _h_pill $C_ERR $C_GIT_FG "$op"
+
+  # Detached HEAD: name the branch being rebased, else the short commit id
+  if [[ $branch == "(detached)" ]]; then
+    local hn
+    for hn in $gd/rebase-merge/head-name $gd/rebase-apply/head-name; do
+      [[ -f $hn ]] && { branch=${$(<$hn)#refs/heads/}; break }
+    done
+    [[ $branch == "(detached)" ]] && branch="➦ ${oid[1,7]}"
+  fi
+
+  local -i stashes=$(command git rev-list --walk-reflogs --count refs/stash -- 2>/dev/null)
+
+  # Long branch names keep their start and end: feature/very-long-name-123 -> feature/ver…name-123
+  if (( ${#branch} > H_BRANCH_MAX )); then
+    local -i head=$(( (H_BRANCH_MAX - 1) * 3 / 5 )) tail=$(( H_BRANCH_MAX - 1 - (H_BRANCH_MAX - 1) * 3 / 5 ))
+    branch="${branch[1,head]}…${branch[-tail,-1]}"
+  fi
   local info="${H_BRANCH} ${branch}"
+  (( conflicts )) && info+=" ${H_CONFLICT} ${conflicts}"
   (( staged ))    && info+=" +${staged}"
   (( changed ))   && info+=" !${changed}"
   (( untracked )) && info+=" ?${untracked}"
+  (( stashes ))   && info+=" ${H_STASH} ${stashes}"
   (( ahead ))     && info+=" ⇡${ahead}"
   (( behind ))    && info+=" ⇣${behind}"
   local bg=$C_GIT_CLEAN
-  (( staged + changed + untracked )) && bg=$C_GIT_DIRTY
+  (( staged + changed + untracked + conflicts )) && bg=$C_GIT_DIRTY
   _h_pill $bg $C_GIT_FG "$info"
 }
 
@@ -117,6 +156,21 @@ _h_right() {
 
 zmodload zsh/parameter   # for $jobstates
 
-PROMPT=$'\n''$(_h_left)'$'\n''%(?.%F{'$C_OK'}.%F{'$C_ERR'})❯%f '
-RPROMPT='$(_h_right)'
+# Full prompt for the line you're typing on
+typeset -g H_PROMPT=$'\n''$(_h_left)'$'\n''%(?.%F{'$C_OK'}.%F{'$C_ERR'})❯%f '
+typeset -g H_RPROMPT='$(_h_right)'
+PROMPT=$H_PROMPT
+RPROMPT=$H_RPROMPT
 ZLE_RPROMPT_INDENT=0
+
+# Transient prompt: once you press Enter, the pill bar above the command collapses to ❯,
+# so scrollback shows one line per command. The next prompt is drawn in full again.
+_h_transient() {
+  PROMPT='%(?.%F{'$C_OK'}.%F{'$C_ERR'})❯%f '
+  RPROMPT=''
+  zle .reset-prompt
+}
+_h_restore_prompt() { PROMPT=$H_PROMPT; RPROMPT=$H_RPROMPT }
+add-zsh-hook precmd _h_restore_prompt
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-finish _h_transient
