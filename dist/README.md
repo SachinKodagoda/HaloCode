@@ -77,6 +77,15 @@ Use plain **Halo Code** in editors where you choose features yourself (VS Code, 
 - **kitty**: `font_family Halo Code` + `font_features HaloCode-Regular +dlig +cv01 +cv02 +cv03 +cv04 +cv05 +cv08 +cv09 +cv11 +cv12` (repeat per style)
 - **iTerm2 / Terminal.app / Warp**: use `Halo Code Term` — these apps can't select OpenType features.
 
+## zsh prompt
+
+`extras/zsh/duminda-halo.zsh-theme` (in the repo, next to `build.py`) is an oh-my-zsh theme drawn
+with Halo Code's icons: rounded pills, git status counts, command timer, Node version, clock.
+```
+cp extras/zsh/duminda-halo.zsh-theme ~/.oh-my-zsh/custom/themes/
+# then in ~/.zshrc: ZSH_THEME="duminda-halo"
+```
+
 ## Rebuild
 ```
 python3 -m venv .venv && .venv/bin/pip install fonttools brotli
