@@ -59,7 +59,10 @@ precmd_functions=(_h_precmd ${precmd_functions:#_h_precmd})   # first, so $? is 
 # pill <bg> <fg> <text>: draws a segment, joining it to the previous one
 typeset -g H_PREV=""
 _h_pill() {
-  if [[ -z $H_PREV ]]; then
+  if [[ -n $H_PREV && -n $H_NOSEP ]]; then
+    print -n "%K{$1}%F{$2} $3 "      # flat join, no arrow
+    H_NOSEP=""
+  elif [[ -z $H_PREV ]]; then
     print -n "%F{$1}${H_L}%K{$1}%F{$2} $3 "
   else
     print -n "%K{$1}%F{$H_PREV}${H_SEP}%F{$2} $3 "
@@ -73,6 +76,7 @@ _h_user() { _h_pill $C_USER_BG $C_USER_FG "${H_APPLE} Duminda" }
 _h_dir() {
   local icon=$H_FOLDER
   [[ $PWD == $HOME ]] && icon=$H_HOME
+  H_NOSEP=1   # no arrow between the name and folder pills
   _h_pill $C_DIR_BG $C_DIR_FG "${icon} %3~"
 }
 
