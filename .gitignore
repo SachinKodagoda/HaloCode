@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Downloaded upstream fonts (Fira Code, Victor Mono, Monaspace, Nerd Fonts) — ~170 MB, re-downloadable
+src/
+
+# Scratch build output
+build/
+
+# macOS
+.DS_Store

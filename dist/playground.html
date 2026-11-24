@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halo Code Playground</title>
+<style>
+/* Served over http the bundled woff2 files load; opened as a file it falls back to the installed font. */
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Light.woff2?v=9') format('woff2');font-weight:300}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-LightItalic.woff2?v=9') format('woff2');font-weight:300;font-style:italic}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Regular.woff2?v=9') format('woff2');font-weight:400}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Italic.woff2?v=9') format('woff2');font-weight:400;font-style:italic}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Retina.woff2?v=9') format('woff2');font-weight:450}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-RetinaItalic.woff2?v=9') format('woff2');font-weight:450;font-style:italic}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Medium.woff2?v=9') format('woff2');font-weight:500}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-MediumItalic.woff2?v=9') format('woff2');font-weight:500;font-style:italic}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-SemiBold.woff2?v=9') format('woff2');font-weight:600}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-SemiBoldItalic.woff2?v=9') format('woff2');font-weight:600;font-style:italic}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-Bold.woff2?v=9') format('woff2');font-weight:700}
+@font-face{font-family:HaloWeb;src:url('woff2/HaloCode-BoldItalic.woff2?v=9') format('woff2');font-weight:700;font-style:italic}
+
+:root{
+  --bg:#f6f5f1;--panel:#ffffff;--fg:#1b1b1b;--mute:#7a7a7a;--line:#e3e1db;
+  --acc:#3d5cf5;--acc-soft:#e8ecff;--code-bg:#ffffff;--kw:#b35c00;--cm:#5a6fd6;--str:#2b8a57;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15171a;--panel:#1d2024;--fg:#e9e9e9;--mute:#8b8f96;--line:#2c3036;
+  --acc:#8ea2ff;--acc-soft:#262d4a;--code-bg:#1b2b3c;--kw:#f7a100;--cm:#7891ff;--str:#3ad900;
+}}
+:root[data-theme="dark"]{
+  --bg:#15171a;--panel:#1d2024;--fg:#e9e9e9;--mute:#8b8f96;--line:#2c3036;
+  --acc:#8ea2ff;--acc-soft:#262d4a;--code-bg:#1b2b3c;--kw:#f7a100;--cm:#7891ff;--str:#3ad900;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,-apple-system,sans-serif}
+.mono{font-family:HaloWeb,'Halo Code',monospace}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:20px 24px 8px}
+h1{margin:0;font:600 26px/1.2 HaloWeb,'Halo Code',monospace}
+h1 small{font:13px system-ui;color:var(--mute);margin-left:8px}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;padding:12px 24px 40px;max-width:1500px;margin:auto}
+@media (max-width:900px){.layout{grid-template-columns:250px minmax(0,1fr);gap:14px;padding:12px 16px 32px}header{padding:16px 16px 4px}
+  .feat{grid-template-columns:auto 44px 1fr;gap:6px;padding:5px 6px}}
+@media (max-width:680px){.layout{grid-template-columns:1fr}}
+aside,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+aside{padding:16px;align-self:start;position:sticky;top:12px}
+aside{max-height:calc(100vh - 24px);overflow:auto}
+@media (max-width:680px){aside{position:static;max-height:none}}
+.sec{font:600 11px system-ui;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.sec:first-child{margin-top:0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:8px;padding:5px 10px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.feat{display:grid;grid-template-columns:auto 52px 1fr;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;user-select:none}
+.feat:hover{background:var(--acc-soft)}
+.feat input{accent-color:var(--acc);width:16px;height:16px;margin:0}
+.feat code{font:500 13px HaloWeb,'Halo Code',monospace;color:var(--acc)}
+.feat span{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feat[hidden]{display:none}
+.feat.needs code,.feat.needs span{opacity:.5}
+.hid{font-size:12.5px;color:var(--mute);padding:2px 8px}
+.hid code{font:500 12.5px HaloWeb,'Halo Code',monospace;color:var(--acc)}
+details summary{cursor:pointer;color:var(--mute);font-size:12.5px;margin:10px 0 4px}
+.ctrl{display:grid;grid-template-columns:70px 1fr;gap:8px 10px;align-items:center}
+.ctrl label{color:var(--mute);font-size:12.5px}
+select,input[type=range]{width:100%;font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+input[type=range]{padding:0;accent-color:var(--acc)}
+.toggle{display:flex;gap:6px;flex-wrap:wrap}
+.toggle button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--acc)}
+main{display:grid;gap:20px;min-width:0}
+.card{overflow:hidden}
+.card-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--mute);font-size:12.5px}
+#editor{display:block;width:100%;min-height:360px;border:0;outline:0;resize:vertical;padding:18px 20px;margin:0;background:var(--code-bg);color:var(--fg);
+  font-family:HaloWeb,'Halo Code',monospace;white-space:pre;overflow:auto;tab-size:2}
+.settings{display:flex;gap:10px;align-items:flex-start;padding:12px 14px}
+.settings pre{flex:1;margin:0;font:13px/1.55 HaloWeb,'Halo Code',monospace;white-space:pre-wrap;word-break:break-word;font-feature-settings:'calt' 0,'dlig' 0}
+.grid{display:grid}
+.row{display:grid;grid-template-columns:120px 1fr 1fr;gap:16px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row .tag code{font:600 13px HaloWeb,'Halo Code',monospace;color:var(--acc)}
+.row .tag div{font-size:12px;color:var(--mute)}
+.row .s{font-family:HaloWeb,'Halo Code',monospace;font-size:22px;white-space:pre;overflow:hidden;text-overflow:ellipsis}
+.row .off{color:var(--mute)}
+.row.dim .on{opacity:.45}
+.cols{display:grid;grid-template-columns:120px 1fr 1fr;gap:16px;padding:8px 14px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--line)}
+@media (max-width:640px){.row,.cols{grid-template-columns:1fr 1fr}.row .tag,.cols div:first-child{grid-column:1/-1}}
+.kw{color:var(--kw);font-style:italic}.cm{color:var(--cm);font-style:italic}.str{color:var(--str)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:6px 12px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <h1>Halo Code <small>feature playground</small></h1>
+  <div class="toggle">
+    <button id="theme" type="button">Theme: auto</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside>
+    <div class="sec">Presets</div>
+    <div class="presets">
+      <button type="button" class="primary" data-preset="vscode">Your VS Code set</button>
+      <button type="button" data-preset="none">All off</button>
+      <button type="button" data-preset="all">Everything</button>
+    </div>
+
+    <div class="sec">Your features</div>
+    <div id="core"></div>
+
+    <details>
+      <summary>More features (alternates, ss03–ss16, cv06/07/10…)</summary>
+      <div id="extra"></div>
+    </details>
+    <div id="hidden"></div>
+
+    <div class="sec">Display</div>
+    <div class="ctrl">
+      <label for="weight">Weight</label>
+      <select id="weight">
+        <option value="300">Light 300</option>
+        <option value="400" selected>Regular 400</option>
+        <option value="450">Retina 450</option>
+        <option value="500">Medium 500</option>
+        <option value="600">SemiBold 600</option>
+        <option value="700">Bold 700</option>
+      </select>
+      <label for="size">Size</label>
+      <input id="size" type="range" min="12" max="40" value="20">
+      <label>Style</label>
+      <div class="toggle">
+        <button type="button" id="italic" aria-pressed="false">Italic</button>
+        <button type="button" id="syntax" aria-pressed="true">Syntax colours</button>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <section class="card">
+      <div class="card-h"><span>Type anything — preview updates live</span><button type="button" id="reset">Reset text</button></div>
+      <div id="editor" contenteditable="true" spellcheck="false"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-h"><span>settings.json</span><button type="button" id="copy">Copy</button></div>
+      <div class="settings"><pre id="out"></pre></div>
+    </section>
+
+    <section class="card">
+      <div class="cols"><div>Feature</div><div>Off</div><div>On</div></div>
+      <div class="grid" id="rows"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+const CORE = [
+  ["calt","Contextual alternatives","0xFF  :+:  A-Z  a-z  ____"],
+  ["liga","Whitespace ligatures","____  __init__"],
+  ["dlig","Base coding ligatures",":: ... || ?? ?. ;; !! ++ ** www /* */"],
+  ["cv01","Markdown headings","## Title  ### Sub  ####"],
+  ["cv02","Less, slash, greater","</div>  <br />  </>"],
+  ["cv03","Less, bar, greater","<| |> <|> <|| ||>"],
+  ["cv04","Less, hyphen, greater","<- -> <-> <-- -->"],
+  ["cv05","Less, equal, greater","<= >= <>"],
+  ["cv08","Other arrows","*> $> +> <*> <$> <+>"],
+  ["cv09","Equal combinations (incl. => ==>)","== === != !== := => ==> <=="],
+  ["cv11","Tilde combinations","~~ ~> ~- -~ ~@ <~ <~~"],
+  ["cv12","Ampersand combinations","&& &&& a && b"],
+];
+const EXTRA = [
+  ["cv06","Alt ≥ ≤ liga 1","<= >="],["cv07","Alt ≥ ≤ liga 2","<= >="],["cv10","Alt .= ..=",".= ..="],
+  ["zero","Alternate zero","0 100 0x00"],["ss02","Alt i r","print(iris)"],["ss03","Alt g 1","go get debug"],
+  ["ss04","Alt g 2","go get debug"],["ss05","Alt @","me@host @dec"],["ss06","Traditional @","me@host @dec"],
+  ["ss07","Traditional *","a * b /* */"],["ss08","Alt $","$HOME <$>"],["ss09","Alt &","a & b"],
+  ["ss10","Alt ()","fn(a, (b))"],["ss11","Alt {}","{ k: {} }"],["ss12","Thin \\\\","\"\\\\n\" C:\\\\dir"],
+  ["ss13","Hexadecimal x","0xFF 1920x1080"],["ss14","Crossed 7","7 77 1970"],["ss15","Plain zero","0 100"],
+  ["ss16","Italic without script","// Handle Error (italic)"],
+  ["cv13","Single-storey a","banana"],["cv21","Dotted zero","0 100"],["cv23","Flat-top 3","3 33"],["cv27","Broken bar","a | b"],
+  ["cv24","Math asterisk","a * b"],["cv28","=~ !~","=~ !~"],
+  ["cv29","Spaced equality","== === != !=="],["cv30",">>= <<=",">>= <<= ||= |="],
+  ["cv31","Fl Tl fi","Fl Tl fi fj"],
+  ["frac","Fractions — whole text, not for code","1/2 3/4 15/16"],["onum","Old-style numbers","0123456789"],
+];
+// loser -> features that override it (measured from the font's lookup order: when both are on,
+// the first rule changes the glyph and the second never matches)
+const OVERRIDES = {
+  liga: ["calt"],                       // calt already draws the ____ runs
+  cv07: ["cv06"],
+  ss04: ["ss03"], ss05: ["ss06"], cv24: ["ss07"],
+  cv12: ["ss09"],                       // alt & draws its own && pair, so the && ligature never forms
+  ss15: ["zero"], cv21: ["zero", "ss15"], cv22: ["zero", "ss15", "cv21"],
+  cv14: ["ss02"], cv15: ["ss02", "cv14"], cv16: ["ss02", "cv14", "cv15"],
+  cv02: ["frac"],                       // frac turns / into a fraction slash, so </ /> never join
+  cv18: ["cv17"], cv19: ["cv17", "cv18"], cv20: ["cv17", "cv18", "cv19"],
+};
+// these only reshape a ligature another feature creates
+const NEEDS = { cv06: ["cv05"], cv07: ["cv05"] };
+const overriddenBy = (t) => (OVERRIDES[t] || []).filter((w) => state.has(w));
+const missing = (t) => (NEEDS[t] || []).filter((n) => !state.has(n));
+const VSCODE = ["calt","liga","dlig","cv01","cv02","cv03","cv04","cv05","cv08","cv09","cv11","cv12"];
+const ALL = [...CORE, ...EXTRA];
+const SAMPLE = `calt   HELLO-WORLD  A+B  X*Y  TODO:  fi fj Tl Il  ____
+liga   ____  ______  __init__  __proto__
+dlig   :: ::: ... || ?? ?. ?: ;; !! ++ +++ ** *** .. ..< #{ #[ #( #? #! ]#
+       {| |} [| |] <!-- /\\ \\/ www %% <* <+ <$
+cv01   ## Heading   ### Subheading   #### Level four   ######
+cv02   </div>  <br />  </>  <a/>
+cv03   <| |> <|> <|| ||> <||| |||>
+cv04   <- -> <-> <-- --> <--> <<- ->> >- -< |-> <-|
+cv05   <= >= <>
+cv06   a <= b >= c          (cv06 / cv07: alternate shapes)
+cv08   *> $> +> <*> <$> <+>
+cv09   == === != !== =/= := ::= ?= ^= #= => ==> <== <=> |= |=> =<<
+cv10   .= ..=
+cv11   ~~ ~~> ~> ~- -~ ~@ <~ <~~ <~>
+cv12   && &&& a && b
+ss02   print(iris) error ring
+zero   0 00 100 0x00 2026      (ss15: plain zero)
+ss03   go get debug_log         (ss04: second g)
+ss05   user@host @Component     (ss06: traditional @)
+ss07   a * b  *ptr  **kwargs
+ss08   $HOME $1 $$ <$>
+ss09   a & b  &ref
+ss10   fn(a, (b, c))
+ss11   { key: { nested: {} } }
+ss12   "\\\\n" "\\n" C:\\\\dir
+ss13   0xFF 0x1f 1920x1080 4x4
+ss14   7 77 1977
+cv27   a | b  x || y
+cv31   Fl Tl fi fj
+frac   1/2 3/4 15/16       (frac/onum: prose only, off in Everything)
+onum   0123456789
+
+// Comments + keywords use the script italic (ss16 turns it off):
+// TODO: Handle Error When User Is Null
+import { useState } from "react";
+
+export const fetchBalance = async (userId: string): Promise<number> => {
+  if (userId === null || userId !== "" && amount >= 0 && amount <= 10) return 0xFF;
+  const rows = items?.filter((r) => r.id != userId) ?? [];
+  return rows.reduce((sum, r) => sum + r.amount, 0) |> round;
+};`;
+
+const state = new Set(VSCODE);
+const $ = (s) => document.querySelector(s);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("halo-pg-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("halo-pg-" + k, JSON.stringify(v)); } catch {} },
+};
+
+function featureSettings(on){
+  // every known tag explicitly on/off, so browser defaults (calt/liga) don't leak in
+  return ALL.map(([t]) => `'${t}' ${on.has(t) ? 1 : 0}`).join(", ");
+}
+
+function buildList(el, list){
+  el.innerHTML = list.map(([t, label]) =>
+    `<label class="feat" title="${label}"><input type="checkbox" data-tag="${t}"><code>${t}</code><span>${label}</span></label>`).join("");
+}
+buildList($("#core"), CORE);
+buildList($("#extra"), EXTRA);
+
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function highlight(text){
+  if (!$("#syntax").getAttribute("aria-pressed").includes("true")) return esc(text);
+  return text.split("\n").map((line) => {
+    const ci = line.indexOf("//");
+    let code = ci >= 0 ? line.slice(0, ci) : line, comment = ci >= 0 ? line.slice(ci) : "";
+    code = esc(code)
+      .replace(/(&quot;|"[^"]*")/g, (m) => `<span class="str">${m}</span>`)
+      .replace(/\b(import|from|export|const|async|await|if|return|let|function)\b/g, '<span class="kw">$1</span>');
+    return code + (comment ? `<span class="cm">${esc(comment)}</span>` : "");
+  }).join("\n");
+}
+
+function renderEditor(text){
+  const ed = $("#editor");
+  ed.innerHTML = highlight(text);
+}
+
+function apply(){
+  const fs = featureSettings(state);
+  const weight = $("#weight").value, size = $("#size").value + "px";
+  const italic = $("#italic").getAttribute("aria-pressed") === "true";
+  const ed = $("#editor");
+  Object.assign(ed.style, { fontFeatureSettings: fs, fontWeight: weight, fontSize: size, fontStyle: italic ? "italic" : "normal", lineHeight: "1.6" });
+  // Chromium keeps the old shaping for editable text when only font-feature-settings changes,
+  // so re-insert the text to force a fresh layout (skipped while typing, to keep the caret).
+  if (document.activeElement !== ed) renderEditor(ed.innerText);
+
+  const hidden = [];
+  document.querySelectorAll("input[data-tag]").forEach((cb) => {
+    const t = cb.dataset.tag, by = overriddenBy(t), need = missing(t), row = cb.closest(".feat");
+    cb.checked = state.has(t);
+    row.hidden = by.length > 0;
+    if (by.length) hidden.push(`<code>${t}</code> — ${by.join(", ")} ${t === "liga" ? "already covers it" : "already wins"}`);
+    row.classList.toggle("needs", need.length > 0);
+    row.querySelector("span").textContent = need.length ? `needs ${need.join(", ")}` : row.title;
+  });
+  $("#hidden").innerHTML = hidden.length
+    ? `<div class="sec">Hidden (overridden)</div>` + hidden.map((h) => `<div class="hid">${h}</div>`).join("")
+    : "";
+  const effective = (t) => state.has(t) && !overriddenBy(t).length && !missing(t).length;
+
+  const list = ALL.filter(([t]) => effective(t)).map(([t]) => `'${t}'`).join(", ") || "false";
+  $("#out").textContent =
+`"editor.fontFamily": "'Halo Code', monospace",
+"editor.fontLigatures": ${list === "false" ? "false" : `"${list}"`},`;
+
+  $("#rows").innerHTML = ALL.filter(([t]) => !overriddenBy(t).length).map(([t, label, sample]) => {
+    const others = new Set(state); others.delete(t);
+    const off = featureSettings(others);
+    const withIt = new Set(state); withIt.add(t);
+    const on = featureSettings(withIt);
+    const st = `font-weight:${weight};font-style:${italic || t === "ss16" ? "italic" : "normal"}`;
+    return `<div class="row ${state.has(t) ? "" : "dim"}"><div class="tag"><code>${t}</code><div>${label}${state.has(t) ? "" : " · off"}</div></div>
+      <div class="s off" style="${st};font-feature-settings:${off}">${esc(sample)}</div>
+      <div class="s on" style="${st};font-feature-settings:${on}">${esc(sample)}</div></div>`;
+  }).join("");
+
+  store.set("features", [...state]);
+  store.set("display", { weight: $("#weight").value, size: $("#size").value, italic });
+}
+
+document.addEventListener("change", (e) => {
+  const t = e.target.dataset && e.target.dataset.tag;
+  if (!t) return;
+  e.target.checked ? state.add(t) : state.delete(t);
+  apply();
+});
+document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+  state.clear();
+  const p = b.dataset.preset;
+  (p === "vscode" ? VSCODE : p === "all" ? ALL.map(([t]) => t).filter((t) => !["ss16", "frac", "onum"].includes(t)) : []).forEach((t) => state.add(t));
+  apply();
+}));
+$("#weight").addEventListener("change", apply);
+$("#size").addEventListener("input", apply);
+for (const id of ["#italic", "#syntax"]) $(id).addEventListener("click", (e) => {
+  const b = e.currentTarget; b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+  if (id === "#syntax") renderEditor($("#editor").innerText);
+  apply();
+});
+$("#reset").addEventListener("click", () => { renderEditor(SAMPLE); store.set("text2", null); });
+$("#editor").addEventListener("input", () => store.set("text2", $("#editor").innerText));
+$("#editor").addEventListener("blur", () => renderEditor($("#editor").innerText));
+$("#editor").addEventListener("paste", (e) => { e.preventDefault(); document.execCommand("insertText", false, e.clipboardData.getData("text/plain")); });
+$("#copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#out").textContent); } catch {}
+  const t = $("#toast"); t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1200);
+});
+
+const themes = ["auto", "light", "dark"];
+function setTheme(t){
+  if (t === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+  $("#theme").textContent = "Theme: " + t; store.set("theme", t);
+}
+$("#theme").addEventListener("click", () => setTheme(themes[(themes.indexOf(store.get("theme", "auto")) + 1) % 3]));
+
+// restore
+const saved = store.get("features", null);
+if (Array.isArray(saved)) { state.clear(); saved.forEach((t) => state.add(t)); }
+const disp = store.get("display", null);
+if (disp) { $("#weight").value = disp.weight; $("#size").value = disp.size; $("#italic").setAttribute("aria-pressed", String(!!disp.italic)); }
+setTheme(store.get("theme", "auto"));
+renderEditor(store.get("text2", null) || SAMPLE);
+apply();
+</script>
+</body>
+</html>
