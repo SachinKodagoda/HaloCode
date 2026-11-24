@@ -38,7 +38,7 @@ ANGLE = 12.0
 TAN = math.tan(math.radians(ANGLE))
 WEIGHTS = {"Light": 300, "Regular": 400, "Retina": 450, "Medium": 500, "SemiBold": 600, "Bold": 700}
 ITALIC_WEIGHT_RATIO = 0.92
-ICON_SCALE = 1.6  # Nerd icon size in cells (was 0.92, which looked tiny next to text)
+ICON_SCALE = 1.3  # Nerd icon size in cells (was 0.92, which looked tiny next to text)
 
 COPYRIGHT_FIRA = "Copyright 2014-2021 The Fira Code Project Authors (https://github.com/tonsky/FiraCode)"
 COPYRIGHT_VICTOR = "Copyright (c) 2024, Rune Bjornerås (https://github.com/rubjo/victor-mono)"
