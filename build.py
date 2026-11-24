@@ -38,6 +38,7 @@ ANGLE = 12.0
 TAN = math.tan(math.radians(ANGLE))
 WEIGHTS = {"Light": 300, "Regular": 400, "Retina": 450, "Medium": 500, "SemiBold": 600, "Bold": 700}
 ITALIC_WEIGHT_RATIO = 0.92
+ICON_SCALE = 1.6  # Nerd icon size in cells (was 0.92, which looked tiny next to text)
 
 COPYRIGHT_FIRA = "Copyright 2014-2021 The Fira Code Project Authors (https://github.com/tonsky/FiraCode)"
 COPYRIGHT_VICTOR = "Copyright (c) 2024, Rune Bjornerås (https://github.com/rubjo/victor-mono)"
@@ -486,7 +487,9 @@ def add_nerd_symbols(font, nerd):
     sx_pl = adv / n_upm
     sy_pl = (asc - desc) / (n_asc - n_desc)
     powerline = Transform(sx_pl, 0, 0, sy_pl, 0, desc - n_desc * sy_pl)
-    s = adv / n_upm * 0.92
+    # Icons are drawn ICON_SCALE x one cell and overflow to the right, like the non-Mono
+    # Nerd Fonts: prompts always put a space after an icon, so the overflow lands there.
+    s = adv / n_upm * ICON_SCALE
     n_mid = (n_asc + n_desc) / 2
     icon = Transform(s, 0, 0, s, adv * 0.04, cap / 2 - n_mid * s)
     added = {}
