@@ -1,6 +1,6 @@
 # duminda-halo — rounded "pill" prompt built on Halo Code's Nerd Font icons.
 #
-#  🔥Mr.D   ~/Desktop/money-app   main +2 !1 ?3 ⇡1                 3s   v22  14:05
+#  Duminda   ~/Desktop/money-app   main +2 !1 ?3 ⇡1                 3s   v22  14:05
 # ❯
 #
 # Switch to it in ~/.zshrc:  ZSH_THEME="duminda-halo"
@@ -64,7 +64,7 @@ _h_pill() {
 }
 _h_end() { [[ -n $H_PREV ]] && print -n "%k%F{$H_PREV}${H_R}%f"; H_PREV="" }
 
-_h_user() { _h_pill $C_USER_BG $C_USER_FG "${H_APPLE} 🔥Mr.D" }
+_h_user() { _h_pill $C_USER_BG $C_USER_FG "${H_APPLE} Duminda" }
 
 _h_dir() {
   local icon=$H_FOLDER
