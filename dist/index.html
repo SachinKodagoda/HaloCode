@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo Code</title>
+<meta name="description" content="Halo Code — Fira Code with MonoLisa-style feature tags, script italics and built-in Nerd Font symbols. Free under the SIL OFL.">
+<style>
+@font-face{font-family:'Halo Code';src:url('woff2/HaloCode-Regular.woff2') format('woff2');font-weight:400;font-style:normal}
+@font-face{font-family:'Halo Code';src:url('woff2/HaloCode-Italic.woff2') format('woff2');font-weight:400;font-style:italic}
+@font-face{font-family:'Halo Code';src:url('woff2/HaloCode-SemiBold.woff2') format('woff2');font-weight:600;font-style:normal}
+@font-face{font-family:'Halo Code';src:url('woff2/HaloCode-Light.woff2') format('woff2');font-weight:300;font-style:normal}
+:root{--bg:#0f1622;--panel:#16202e;--ink:#e6ecf5;--dim:#8b95b5;--line:#25324a;--accent:#2f8cff;--kw:#ffb454;--str:#9be08a;--num:#ff7a9a;--fn:#7cc7ff}
+:root[data-theme="light"]{--bg:#f7f8fb;--panel:#ffffff;--ink:#141a26;--dim:#5b6478;--line:#dfe4ee;--accent:#1f6fe0;--kw:#b35c00;--str:#2f7d22;--num:#c2185b;--fn:#0b6db8}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7f8fb;--panel:#ffffff;--ink:#141a26;--dim:#5b6478;--line:#dfe4ee;--accent:#1f6fe0;--kw:#b35c00;--str:#2f7d22;--num:#c2185b;--fn:#0b6db8}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Halo Code',ui-monospace,monospace;font-feature-settings:"calt","liga","dlig","cv01","cv02","cv03","cv04","cv05","cv08","cv09","cv11","cv12"}
+main{max-width:920px;margin:0 auto;padding:56px 16px 72px}
+h1{font-size:clamp(40px,9vw,76px);line-height:1;margin:0 0 12px;font-weight:600;letter-spacing:-.02em}
+h1 i{font-weight:400;color:var(--accent)}
+.lead{color:var(--dim);max-width:640px;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:44px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:hover{border-color:var(--accent)}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;overflow-x:auto;font:inherit;font-size:15px;line-height:1.75}
+.c{color:var(--dim);font-style:italic}.k{color:var(--kw);font-style:italic}.s{color:var(--str)}.n{color:var(--num)}.f{color:var(--fn)}
+h2{font-size:15px;font-weight:600;color:var(--dim);text-transform:lowercase;margin:48px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card b{display:block;font-weight:600;margin-bottom:4px}.card span{color:var(--dim);font-size:14px}
+.big{font-size:22px;letter-spacing:.04em;word-break:break-all}
+code{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font:inherit;font-size:.92em}
+footer{margin-top:56px;color:var(--dim);font-size:13px;border-top:1px solid var(--line);padding-top:18px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>Halo <i>Code</i></h1>
+  <p class="lead">Fira Code with MonoLisa-style feature tags, script italics for comments and keywords, and every Nerd Font symbol built in. Six weights, twelve styles, free under the SIL Open Font License.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/SachinKodagoda/HaloCode/releases/latest/download/HaloCode.zip">Download</a>
+    <a class="btn" href="playground.html">Try the playground</a>
+    <a class="btn" href="specimen.html">Specimen</a>
+    <a class="btn" href="https://github.com/SachinKodagoda/HaloCode">GitHub</a>
+  </div>
+
+<pre><span class="c">// Handle every error before it reaches the user</span>
+<span class="k">export const</span> <span class="f">fetchBalance</span> = <span class="k">async</span> (id: <span class="k">string</span>): Promise&lt;<span class="k">number</span>&gt; =&gt; {
+  <span class="k">if</span> (id === <span class="k">null</span> || id !== <span class="s">""</span> &amp;&amp; amount &gt;= <span class="n">0</span>) <span class="k">return</span> <span class="n">0xFF</span>;
+  <span class="k">const</span> rows = items?.filter((r) =&gt; r.id != id) ?? [];
+  <span class="k">return</span> rows.reduce((sum, r) =&gt; sum + r.amount, <span class="n">0</span>) |&gt; round;
+};</pre>
+
+  <h2>ligatures</h2>
+  <div class="card big">-&gt; =&gt; != === !== &lt;= &gt;= &lt;/&gt; |&gt; &lt;| :: ... ?? &amp;&amp; || ## ~&gt; &lt;-&gt; ==&gt;</div>
+
+  <h2>what's inside</h2>
+  <div class="grid">
+    <div class="card"><b>Feature tags</b><span>calt, liga, dlig, cv01–cv38, ss02–ss16, zero — switch each ligature group or alternate on its own.</span></div>
+    <div class="card"><b>Script italics</b><span><i>Cursive lowercase and capitals</i> for comments and keywords; ss16 turns them back into a plain slant.</span></div>
+    <div class="card"><b>Terminal symbols</b><span>Powerline, Nerd Font icons and box drawing built in, so prompt themes work with no patched font.</span></div>
+    <div class="card"><b>Halo Code Term</b><span>The same font with ligatures on by default, for iTerm2, Terminal.app, Warp and JetBrains.</span></div>
+  </div>
+
+  <h2>vs code</h2>
+<pre>"editor.fontFamily": "'Halo Code', monospace",
+"editor.fontLigatures": "'calt', 'liga', 'dlig', 'cv01', 'cv02', 'cv03', 'cv04', 'cv05', 'cv08', 'cv09', 'cv11', 'cv12'",
+"terminal.integrated.fontFamily": "'Halo Code Term'"</pre>
+
+  <h2>install on mac</h2>
+<pre>brew install --cask sachinkodagoda/tap/font-halo-code</pre>
+
+  <footer>Halo Code is a Modified Version of <a href="https://github.com/tonsky/FiraCode">Fira Code</a> and <a href="https://github.com/rubjo/victor-mono">Victor Mono</a>, with capitals from <a href="https://github.com/githubnext/monaspace">Monaspace Radon</a> and symbols from <a href="https://github.com/ryanoasis/nerd-fonts">Nerd Fonts</a>. Licensed under the <a href="OFL.txt">SIL Open Font License 1.1</a>.</footer>
+</main>
+</body>
+</html>
