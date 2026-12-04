@@ -9,7 +9,12 @@ plus italics, free under the SIL Open Font License 1.1.
 
 ## Install
 
-- **macOS (Homebrew):** `brew install --cask sachinkodagoda/tap/font-halo-code`
+- **macOS (Homebrew):**
+  ```
+  brew tap sachinkodagoda/tap
+  brew trust sachinkodagoda/tap   # Homebrew asks you to trust third-party taps once
+  brew install --cask font-halo-code
+  ```
 - **Manually:** download `HaloCode.zip`, open `ttf/`, select all files and double-click → Install.
 
 Two families come in the zip:
